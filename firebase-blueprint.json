@@ -1,0 +1,542 @@
+{
+  "entities": {
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Single school administrator profile for Excel Children School.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9._\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "roleTitle": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "fullName", "roleTitle", "phone", "createdAt", "updatedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Teaching staff member registered by the single school admin.",
+      "type": "object",
+      "properties": {
+        "staffId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9._\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["Class Teacher", "Senior Teacher"]
+        },
+        "assignedClass": {
+          "type": "string",
+          "enum": [
+            "Pre-Primary 1",
+            "Pre-Primary 2",
+            "Pre-Primary 3",
+            "Primary 1",
+            "Primary 2",
+            "Primary 3",
+            "Primary 4",
+            "Primary 5",
+            "Primary 6"
+          ]
+        },
+        "subjectSpecialty": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "inactive"]
+        },
+        "createdByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "staffId",
+        "fullName",
+        "email",
+        "role",
+        "assignedClass",
+        "subjectSpecialty",
+        "status",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StaffPrivateContact": {
+      "title": "StaffPrivateContact",
+      "description": "Isolated PII contact details for a staff member.",
+      "type": "object",
+      "properties": {
+        "staffId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["staffId", "phone", "address", "updatedAt"]
+    },
+    "TeacherProfile": {
+      "title": "TeacherProfile",
+      "description": "Verified Firebase Auth user link to an Admin-registered StaffMember record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "staffId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-z0-9._\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "assignedClass": {
+          "type": "string",
+          "enum": [
+            "Pre-Primary 1",
+            "Pre-Primary 2",
+            "Pre-Primary 3",
+            "Primary 1",
+            "Primary 2",
+            "Primary 3",
+            "Primary 4",
+            "Primary 5",
+            "Primary 6"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "inactive"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "staffId", "email", "fullName", "assignedClass", "status", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Enrolled pre-primary or primary school student assigned to a class.",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "admissionNumber": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "className": {
+          "type": "string",
+          "enum": [
+            "Pre-Primary 1",
+            "Pre-Primary 2",
+            "Pre-Primary 3",
+            "Primary 1",
+            "Primary 2",
+            "Primary 3",
+            "Primary 4",
+            "Primary 5",
+            "Primary 6"
+          ]
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["Male", "Female"]
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "withdrawn"]
+        },
+        "registeredByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "studentId",
+        "admissionNumber",
+        "fullName",
+        "className",
+        "gender",
+        "dateOfBirth",
+        "status",
+        "registeredByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudentPrivateGuardian": {
+      "title": "StudentPrivateGuardian",
+      "description": "Isolated guardian PII contact record for a student.",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "guardianName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "guardianPhone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "homeAddress": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["studentId", "guardianName", "guardianPhone", "homeAddress", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance entry for a student in a class and term.",
+      "type": "object",
+      "properties": {
+        "attendanceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "className": {
+          "type": "string",
+          "enum": [
+            "Pre-Primary 1",
+            "Pre-Primary 2",
+            "Pre-Primary 3",
+            "Primary 1",
+            "Primary 2",
+            "Primary 3",
+            "Primary 4",
+            "Primary 5",
+            "Primary 6"
+          ]
+        },
+        "term": {
+          "type": "string",
+          "enum": ["First Term", "Second Term", "Third Term"]
+        },
+        "session": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Present", "Absent", "Late"]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "recordedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "attendanceId",
+        "studentId",
+        "studentName",
+        "className",
+        "term",
+        "session",
+        "date",
+        "status",
+        "note",
+        "recordedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReportCard": {
+      "title": "ReportCard",
+      "description": "Student term academic grades, conduct ratings, teacher remark, and admin remark.",
+      "type": "object",
+      "properties": {
+        "reportCardId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "admissionNumber": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "className": {
+          "type": "string",
+          "enum": [
+            "Pre-Primary 1",
+            "Pre-Primary 2",
+            "Pre-Primary 3",
+            "Primary 1",
+            "Primary 2",
+            "Primary 3",
+            "Primary 4",
+            "Primary 5",
+            "Primary 6"
+          ]
+        },
+        "term": {
+          "type": "string",
+          "enum": ["First Term", "Second Term", "Third Term"]
+        },
+        "session": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "subjectScores": {
+          "type": "array"
+        },
+        "totalScore": {
+          "type": "number"
+        },
+        "averageScore": {
+          "type": "number"
+        },
+        "overallGrade": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D", "F"]
+        },
+        "conduct": {
+          "type": "object"
+        },
+        "teacherRemark": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "teacherName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "teacherUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "adminRemark": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "adminReviewerEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "submitted", "reviewed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "reportCardId",
+        "studentId",
+        "studentName",
+        "admissionNumber",
+        "className",
+        "term",
+        "session",
+        "subjectScores",
+        "totalScore",
+        "averageScore",
+        "overallGrade",
+        "conduct",
+        "teacherRemark",
+        "teacherName",
+        "teacherUid",
+        "adminRemark",
+        "adminReviewerEmail",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Single school administrator account document (sole_admin)."
+    },
+    "/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "School teaching staff directory managed exclusively by the single admin."
+    },
+    "/staff/{staffId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/StaffPrivateContact" },
+      "description": "Isolated staff PII contact information."
+    },
+    "/teacher_profiles/{uid}": {
+      "schema": { "$ref": "#/entities/TeacherProfile" },
+      "description": "Authenticated teacher profile bound to an active staff record."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Enrolled pre-primary and primary school students scoped by className."
+    },
+    "/students/{studentId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/StudentPrivateGuardian" },
+      "description": "Isolated guardian PII contact record for a student."
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily attendance records linked to students and classes."
+    },
+    "/report_cards/{reportCardId}": {
+      "schema": { "$ref": "#/entities/ReportCard" },
+      "description": "Term report cards with teacher grades/remarks and admin remarks."
+    }
+  }
+}

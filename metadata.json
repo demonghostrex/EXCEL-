@@ -1,0 +1,6 @@
+{
+  "name": "Excel Children School Portal",
+  "description": "Primary school administration and teacher portal for Excel Children School with staff registration, class enrollment, attendance, grades, school analysis, and printable student report cards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
