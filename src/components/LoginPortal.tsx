@@ -129,7 +129,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
             <div>
               <div className="flex items-center gap-2 text-white font-display font-semibold text-sm mb-1">
                 <ShieldCheck className="w-4 h-4 text-blue-300 shrink-0" />
-                <span>Sole Administrator Portal</span>
+                <span>Administrator Portal</span>
               </div>
               <p className="text-xs text-slate-300 leading-relaxed">
                 Register teaching staff with username and password, monitor student counts across Pre-Primary 1–3 and Primary 1–6, add Head Teacher remarks, and view school-wide analytics.
@@ -159,7 +159,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
               Sign in to the School Portal
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Sign in with your username and password. Teachers cannot self-register; only the School Administrator registers teaching staff.
+              Sign in with your username and password. Teachers cannot self-register; only School Administrators register teaching staff.
             </p>
           </div>
 
@@ -290,7 +290,7 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
                   className="w-full flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap"
                 >
                   <ShieldCheck className="w-4 h-4 text-slate-600 shrink-0" />
-                  <span>Administrator Sign-Up (Single Admin Only)</span>
+                  <span>Administrator Sign-Up (Up to 2 Admins)</span>
                 </button>
               )}
             </div>
@@ -299,11 +299,11 @@ export const LoginPortal: React.FC<LoginPortalProps> = ({
           <div className="mt-8 pt-6 border-t border-slate-200 space-y-3 text-xs text-slate-500">
             <div className="flex items-center justify-between gap-4">
               <span>Administrator Sign-Up</span>
-              <span className="text-slate-700">Strictly One Sole Admin</span>
+              <span className="text-slate-700">Up to Two Administrators</span>
             </div>
             <div className="flex items-center justify-between gap-4">
               <span>Teacher Accounts</span>
-              <span className="text-slate-700">Registered Only by Administrator</span>
+              <span className="text-slate-700">Registered Only by Administrators</span>
             </div>
           </div>
         </div>

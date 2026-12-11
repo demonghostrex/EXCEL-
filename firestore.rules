@@ -35,11 +35,15 @@ service cloud.firestore {
       return request.auth.token.email.lower();
     }
 
-    // Strictly ONE School Administrator (matched by sole_admin UID, or fallback designated email)
+    // Up to TWO School Administrators (Seat 1: sole_admin or admin_1; Seat 2: admin_2; or fallback designated email)
     function isAdmin() {
       return isVerifiedUser() && (
         (exists(/databases/$(database)/documents/admins/sole_admin)
           && get(/databases/$(database)/documents/admins/sole_admin).data.uid == request.auth.uid)
+        || (exists(/databases/$(database)/documents/admins/admin_1)
+          && get(/databases/$(database)/documents/admins/admin_1).data.uid == request.auth.uid)
+        || (exists(/databases/$(database)/documents/admins/admin_2)
+          && get(/databases/$(database)/documents/admins/admin_2).data.uid == request.auth.uid)
         || userEmailLower() == 'venturesamuel650@gmail.com'
       );
     }
@@ -218,23 +222,39 @@ service cloud.firestore {
 
     // 4. Collection Rules
     match /admins/{adminId} {
-      allow get: if isValidId(adminId) && adminId == 'sole_admin' && isVerifiedUser() && (
-        !exists(/databases/$(database)/documents/admins/sole_admin)
-        || existing().uid == request.auth.uid
-        || userEmailLower() == 'venturesamuel650@gmail.com'
-      );
+      allow get: if isValidId(adminId)
+        && adminId in ['sole_admin', 'admin_1', 'admin_2']
+        && isVerifiedUser()
+        && (
+          !exists(/databases/$(database)/documents/admins/$(adminId))
+          || existing().uid == request.auth.uid
+          || isAdmin()
+          || userEmailLower() == 'venturesamuel650@gmail.com'
+        );
       allow list: if isAdmin();
       allow create: if isValidId(adminId)
-        && adminId == 'sole_admin'
         && isVerifiedUser()
-        && !exists(/databases/$(database)/documents/admins/sole_admin)
+        && (
+          (adminId == 'admin_1'
+            && !exists(/databases/$(database)/documents/admins/sole_admin)
+            && !exists(/databases/$(database)/documents/admins/admin_1))
+          || (adminId == 'admin_2'
+            && !exists(/databases/$(database)/documents/admins/admin_2)
+            && (
+              (exists(/databases/$(database)/documents/admins/sole_admin)
+                && get(/databases/$(database)/documents/admins/sole_admin).data.uid != request.auth.uid)
+              || (exists(/databases/$(database)/documents/admins/admin_1)
+                && get(/databases/$(database)/documents/admins/admin_1).data.uid != request.auth.uid)
+            ))
+        )
         && isValidAdminAccount(incoming())
         && incoming().uid == request.auth.uid
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
       allow update: if isValidId(adminId)
-        && adminId == 'sole_admin'
+        && adminId in ['sole_admin', 'admin_1', 'admin_2']
         && isAdmin()
+        && existing().uid == request.auth.uid
         && isValidAdminAccount(incoming())
         && incoming().uid == existing().uid
         && incoming().createdAt == existing().createdAt

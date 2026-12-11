@@ -53,6 +53,34 @@ function clampStr(val: string, max: number): string {
   return val.trim().slice(0, max);
 }
 
+const ADMIN_SLOT_IDS = ['sole_admin', 'admin_1', 'admin_2'] as const;
+
+type AdminSlotInspection =
+  | { status: 'empty' }
+  | { status: 'occupied'; data: Partial<AdminAccount> }
+  | { status: 'occupied_other' };
+
+async function inspectAdminSlot(
+  slotId: (typeof ADMIN_SLOT_IDS)[number]
+): Promise<AdminSlotInspection> {
+  try {
+    const snap = await getDoc(doc(db, 'admins', slotId));
+    if (!snap.exists()) {
+      return { status: 'empty' };
+    }
+    return { status: 'occupied', data: snap.data() as Partial<AdminAccount> };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    const isPermDenied =
+      msg.includes('permission-denied') ||
+      msg.includes('Missing or insufficient permissions');
+    if (isPermDenied) {
+      return { status: 'occupied_other' };
+    }
+    handleFirestoreError(err, OperationType.GET, `admins/${slotId}`);
+  }
+}
+
 export async function resolveUserIdentity(user: User): Promise<ResolvedPortalIdentity> {
   const email = (user.email || '').trim().toLowerCase();
   const displayUsername = extractDisplayUsername(undefined, email);
@@ -65,13 +93,19 @@ export async function resolveUserIdentity(user: User): Promise<ResolvedPortalIde
     };
   }
 
-  // 1. Check if user is the designated sole school administrator
-  const adminRef = doc(db, 'admins', 'sole_admin');
-  try {
-    const snap = await getDoc(adminRef);
-    if (snap.exists()) {
-      const data = snap.data() as Partial<AdminAccount>;
-      if (data.uid === user.uid || email === ADMIN_EMAIL.toLowerCase()) {
+  // 1. Check if user occupies one of the up to TWO school administrator seats
+  const [soleRes, admin1Res, admin2Res] = await Promise.all([
+    inspectAdminSlot('sole_admin'),
+    inspectAdminSlot('admin_1'),
+    inspectAdminSlot('admin_2'),
+  ]);
+
+  const occupiedSlots = [soleRes, admin1Res, admin2Res];
+  for (const slot of occupiedSlots) {
+    if (slot.status === 'occupied') {
+      const data = slot.data;
+      const slotEmail = (data.email || '').trim().toLowerCase();
+      if (data.uid === user.uid || (slotEmail && slotEmail === email)) {
         return {
           kind: 'admin',
           admin: {
@@ -86,7 +120,13 @@ export async function resolveUserIdentity(user: User): Promise<ResolvedPortalIde
           },
         };
       }
-    } else if (email === ADMIN_EMAIL.toLowerCase()) {
+    }
+  }
+
+  const seat1Occupied = soleRes.status !== 'empty' || admin1Res.status !== 'empty';
+  const seat2Occupied = admin2Res.status !== 'empty';
+  if (email === ADMIN_EMAIL.toLowerCase()) {
+    if (!seat1Occupied || !seat2Occupied) {
       return {
         kind: 'admin_signup_needed',
         uid: user.uid,
@@ -95,17 +135,22 @@ export async function resolveUserIdentity(user: User): Promise<ResolvedPortalIde
         displayName: user.displayName || '',
       };
     }
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    const isPermDenied =
-      msg.includes('permission-denied') ||
-      msg.includes('Missing or insufficient permissions');
-    if (!isPermDenied) {
-      handleFirestoreError(err, OperationType.GET, 'admins/sole_admin');
-    }
+    return {
+      kind: 'admin',
+      admin: {
+        uid: user.uid,
+        username: displayUsername,
+        email,
+        fullName: user.displayName || 'School Administrator',
+        roleTitle: 'Head of School / Administrator',
+        phone: '',
+        createdAt: null,
+        updatedAt: null,
+      },
+    };
   }
 
-  // 2. Otherwise check if the Admin has registered this user in /staff
+  // 2. Otherwise check if an Administrator has registered this user in /staff
   const staffCol = collection(db, 'staff');
   try {
     const staffQuery = query(staffCol, where('email', '==', email), limit(5));
@@ -183,7 +228,7 @@ export async function resolveUserIdentity(user: User): Promise<ResolvedPortalIde
   }
 }
 
-export async function registerSoleAdmin(input: {
+export async function registerAdminAccount(input: {
   uid: string;
   username: string;
   email: string;
@@ -212,15 +257,31 @@ export async function registerSoleAdmin(input: {
     throw new Error('Official role title is required.');
   }
 
-  const adminRef = doc(db, 'admins', 'sole_admin');
-  try {
-    const existing = await getDoc(adminRef);
-    if (existing.exists()) {
-      throw new Error(
-        'The single Administrator account has already been registered. Only one Administrator is permitted.'
-      );
-    }
+  const [soleRes, admin1Res, admin2Res] = await Promise.all([
+    inspectAdminSlot('sole_admin'),
+    inspectAdminSlot('admin_1'),
+    inspectAdminSlot('admin_2'),
+  ]);
 
+  for (const slot of [soleRes, admin1Res, admin2Res]) {
+    if (slot.status === 'occupied' && slot.data.uid === input.uid) {
+      throw new Error('This account is already registered as a School Administrator.');
+    }
+  }
+
+  const seat1Occupied = soleRes.status !== 'empty' || admin1Res.status !== 'empty';
+  const seat2Occupied = admin2Res.status !== 'empty';
+
+  if (seat1Occupied && seat2Occupied) {
+    throw new Error(
+      'Both Administrator accounts (maximum of two) have already been registered.'
+    );
+  }
+
+  const targetSlot = !seat1Occupied ? 'admin_1' : 'admin_2';
+  const adminRef = doc(db, 'admins', targetSlot);
+
+  try {
     const newAdmin: AdminAccount = {
       uid: input.uid,
       username: cleanUsername,
@@ -241,14 +302,15 @@ export async function registerSoleAdmin(input: {
       msg.includes('Missing or insufficient permissions')
     ) {
       throw new Error(
-        'The single Administrator account has already been registered. Only one Administrator is permitted.'
+        'Both Administrator accounts (maximum of two) have already been registered.'
       );
     }
-    handleFirestoreError(err, OperationType.CREATE, 'admins/sole_admin');
+    handleFirestoreError(err, OperationType.CREATE, `admins/${targetSlot}`);
   }
 }
 
-export async function updateSoleAdminProfile(input: {
+export async function updateAdminProfile(input: {
+  uid: string;
   fullName: string;
   roleTitle: string;
   phone: string;
@@ -257,15 +319,24 @@ export async function updateSoleAdminProfile(input: {
   const cleanRole = clampStr(input.roleTitle, FIELD_LIMITS.roleTitleMax);
   const cleanPhone = clampStr(input.phone, FIELD_LIMITS.phoneMax);
 
+  let targetSlot: (typeof ADMIN_SLOT_IDS)[number] = 'admin_1';
+  for (const slotId of ADMIN_SLOT_IDS) {
+    const res = await inspectAdminSlot(slotId);
+    if (res.status === 'occupied' && res.data.uid === input.uid) {
+      targetSlot = slotId;
+      break;
+    }
+  }
+
   try {
-    await updateDoc(doc(db, 'admins', 'sole_admin'), {
+    await updateDoc(doc(db, 'admins', targetSlot), {
       fullName: cleanName,
       roleTitle: cleanRole,
       phone: cleanPhone,
       updatedAt: serverTimestamp(),
     });
   } catch (err) {
-    handleFirestoreError(err, OperationType.UPDATE, 'admins/sole_admin');
+    handleFirestoreError(err, OperationType.UPDATE, `admins/${targetSlot}`);
   }
 }
 

@@ -603,7 +603,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ admin }) => {
               <p className="font-display text-sm font-bold text-slate-900 truncate">
                 {SCHOOL_NAME}
               </p>
-              <p className="text-xs text-slate-500 truncate">Sole Admin Console</p>
+              <p className="text-xs text-slate-500 truncate">Admin Console</p>
             </div>
           </div>
 

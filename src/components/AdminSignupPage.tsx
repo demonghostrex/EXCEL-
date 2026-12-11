@@ -13,7 +13,7 @@ import {
   signOutUser,
   signUpWithUsername,
 } from '../lib/firebase';
-import { registerSoleAdmin } from '../services/schoolService';
+import { registerAdminAccount } from '../services/schoolService';
 import {
   AdminAccount,
   CAMPUS_HERO_IMAGE,
@@ -100,7 +100,7 @@ export const AdminSignupPage: React.FC<AdminSignupPageProps> = ({
         };
       }
 
-      const created = await registerSoleAdmin({
+      const created = await registerAdminAccount({
         uid: activeUser.uid,
         username: cleanUsername,
         email: activeUser.email,
@@ -171,19 +171,19 @@ export const AdminSignupPage: React.FC<AdminSignupPageProps> = ({
             {SCHOOL_MOTTO}
           </p>
           <h1 className="font-display text-3xl font-bold text-white tracking-tight leading-tight [text-wrap:balance]">
-            Sole School Administrator Sign-Up
+            School Administrator Sign-Up
           </h1>
           <p className="text-sm text-slate-200 leading-relaxed">
-            Excel Children School permits strictly one Administrator account. Once registered, the Administrator controls all teaching staff registrations, monitors class enrollment across Pre-Primary 1–3 and Primary 1–6, adds remarks to report cards, and views school-wide analytics.
+            Excel Children School permits up to two Administrator accounts. Registered Administrators control all teaching staff registrations, monitor class enrollment across Pre-Primary 1–3 and Primary 1–6, add remarks to report cards, and view school-wide analytics.
           </p>
 
           <div className="pt-5 border-t border-white/15 space-y-2 text-xs text-slate-300">
             <div className="flex items-center gap-2 text-white font-semibold">
               <ShieldCheck className="w-4 h-4 text-blue-300 shrink-0" />
-              <span>Single-Admin Governance Lock</span>
+              <span>Two-Admin Governance Lock</span>
             </div>
             <p className="leading-relaxed">
-              After this initial Administrator registration is completed, the sign-up seat is permanently locked so no second administrator can be created.
+              Once both Administrator seats are registered, administrator sign-up is permanently locked so no additional administrator accounts can be created.
             </p>
           </div>
         </div>
@@ -205,13 +205,13 @@ export const AdminSignupPage: React.FC<AdminSignupPageProps> = ({
 
           <div className="mb-6">
             <p className="text-xs font-medium text-slate-500 mb-1.5">
-              {SCHOOL_NAME} · Single Administrator Setup
+              {SCHOOL_NAME} · Two-Administrator Setup
             </p>
             <h2 className="font-display text-2xl font-bold text-slate-900 tracking-tight mb-2">
               Administrator Sign-Up Form
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Create your Administrator username and password credentials below. Only one administrator account is permitted for the school.
+              Create your Administrator username and password credentials below. Up to two administrator accounts are permitted for the school.
             </p>
           </div>
 
@@ -375,10 +375,10 @@ export const AdminSignupPage: React.FC<AdminSignupPageProps> = ({
                 <UserCheck className="w-4 h-4" />
                 <span>
                   {submitting
-                    ? 'Registering Sole Administrator...'
+                    ? 'Registering Administrator...'
                     : pendingAdminUser
-                    ? 'Complete Sole Admin Registration'
-                    : 'Sign Up as Sole Administrator'}
+                    ? 'Complete Admin Registration'
+                    : 'Sign Up as Administrator'}
                 </span>
               </button>
 

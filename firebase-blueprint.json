@@ -508,11 +508,11 @@
   "firestore": {
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/AdminAccount" },
-      "description": "Single school administrator account document (sole_admin)."
+      "description": "School administrator account documents (up to two admins: sole_admin/admin_1 and admin_2)."
     },
     "/staff/{staffId}": {
       "schema": { "$ref": "#/entities/StaffMember" },
-      "description": "School teaching staff directory managed exclusively by the single admin."
+      "description": "School teaching staff directory managed exclusively by the school administrators."
     },
     "/staff/{staffId}/private/{docId}": {
       "schema": { "$ref": "#/entities/StaffPrivateContact" },
